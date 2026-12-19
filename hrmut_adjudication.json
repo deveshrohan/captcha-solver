@@ -14,5 +14,13 @@
  "hrmut_raw/hrmut_113.gif": {
   "final": "ZLgsnh",
   "reason": "training-only exact-cover disagreement; 10x re-view shows g rounded descender"
+ },
+ "hrmut_raw/dsnakal_028.gif": {
+  "final": "4LW1n7",
+  "reason": "DSNakal: passes disagreed m/n; 10x pixel re-view shows one arch, lowercase n"
+ },
+ "hrmut_raw/hrmut_032.gif": {
+  "final": "CKg6mv",
+  "reason": "test label error found 2026-12-20 (reader read CKg6mv at 1.0): pixel dump shows closed descender bowl (g, not q) and no ink below baseline on the last glyph (v, not y)"
  }
 }

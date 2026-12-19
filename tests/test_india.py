@@ -44,6 +44,9 @@ class TestIndia(unittest.TestCase):
             self.assertGreaterEqual(len(split['test']),30)
             self.assertFalse(set(split['test'])&set(split['train']))
             self.assertFalse(set(split['validation'])&set(split['train']))
+            for extra in [k for k in split if k.startswith('test_')]:
+                self.assertFalse(set(split[extra])&set(split['train']),extra)
+                self.assertFalse(set(split[extra])&set(split['test']+split['validation']),extra)
             artifact=json.loads((ROOT/'solver'/(kind+'_glyphs.json')).read_text())
             self.assertEqual(artifact['_meta']['built_from'],'train-split')
             self.assertEqual(artifact['_meta']['train_images'],len(split['train']))

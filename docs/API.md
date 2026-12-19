@@ -230,7 +230,7 @@ float, "what": str}`.
 | `itat` | ITAT (format before Oct 2026) | 150×42 | 6 | 0.90 | 15 |
 | `itat2` | ITAT (format since Oct 2026) | 150×38 | 6 | 0.90 | 16 |
 | `bharatkosh` | Bharatkosh (NTRP) | 150×40 | 6 | 0.90 | 11 |
-| `hrmut` | Haryana Jamabandi mutation | 60×20 | 6 | 0.97 | 23 |
+| `hrmut` | Haryana Jamabandi (mutation page, DSNakal) | 60×20 | 6 | 0.97 | 23 |
 | `mhigr` | Maharashtra IGR | 100×30 | 6 | 0.90 | 14 |
 | `gujhc` | Gujarat High Court | 200×50 | 5 | 0.90 | 60 |
 | `madhc` | Madras High Court | 120×60 | 6 | 0.99 | 54 |

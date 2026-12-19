@@ -15,7 +15,7 @@ from solver.fixedgreen import library
 def evaluate(kind,part='test'):
     split=json.loads(Path(kind+'_split.json').read_text());labels=json.loads(Path(kind+'_labels.json').read_text())
     paths=split[part]
-    if part=='test' and len(paths)<30:raise ValueError('need at least 30 held-out images')
+    if part.startswith('test') and len(paths)<30:raise ValueError('need at least 30 held-out images')
     artifact=Path('solver/'+kind+'_glyphs.json')
     meta=json.loads(artifact.read_text())['_meta']
     if meta['built_from']!='train-split':raise ValueError('not held out')
@@ -38,6 +38,6 @@ def evaluate(kind,part='test'):
     return dict(kind=kind,split=part,artifact_sha256=hashlib.sha256(artifact.read_bytes()).hexdigest(),n=len(rows),exact=sum(r['correct'] for r in rows),single_shot_exact=sum(r['correct'] for r in rows)/len(rows),accepted=len(accepted),accepted_correct=sum(r['correct'] for r in accepted),retry_groups=len(groups),within_three_exact=sum(r['correct'] for r in groups),within_three_rate=sum(r['correct'] for r in groups)/len(groups),mean_fresh_fetches=sum(r['used'] for r in groups)/len(groups),threshold=threshold,rows=rows,groups=groups)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('kind',choices=['hrmut','mhigr']);p.add_argument('--split',default='test',choices=['validation','test']);p.add_argument('--output',type=Path);a=p.parse_args();r=evaluate(a.kind,a.split)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('kind',choices=['hrmut','mhigr']);p.add_argument('--split',default='test',choices=['validation','test','test_dsnakal']);p.add_argument('--output',type=Path);a=p.parse_args();r=evaluate(a.kind,a.split)
     if a.output:a.output.write_text(json.dumps(r,indent=2)+'\n')
     print(json.dumps({k:v for k,v in r.items() if k not in ('rows','groups')}))

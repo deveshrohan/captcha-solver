@@ -37,7 +37,7 @@ def build(kind,font_path):
     split=json.loads(Path(kind+'_split.json').read_text())
     # No test paths can enter the extraction loop, including by accidental
     # overlap in a malformed split.
-    train=split['train']; test=set(split['test'])
+    train=split['train']; test=set(split['test'])|set(split['validation'])|set(split.get('test_dsnakal',[]))
     if set(train)&test:raise ValueError('overlapping split')
     font=ImageFont.truetype(font_path,32 if kind=='hrmut' else 60)
     scale=3

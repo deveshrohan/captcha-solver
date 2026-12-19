@@ -26,7 +26,7 @@ Local, synthetic-trained captcha readers. `solve.py` auto-routes by image size
 | itat2 | 150×38 | 6 of 1-9 + A-Z without `O`, per-glyph face/tilt, dense blue lines (ITAT's format **since Oct 2026**) | darkness projection → CRNN+CTC, 11-face synthetic pretrain + real fine-tune | **90.0% exact (27/30), 97.2% char**; 10/10 within 3 fetches |
 | ngt | 120×40 | 6 lowercase-alnum, pastel speckle under text | exact black mask → fixed-grid glyph lookup, **no model** | **40/40 exact** held-out, 239/239 exact cover |
 | bharatkosh | 150×40 | 6 mixed-case alnum, per-glyph face/size/rotation, two fixed bars | blinded bar rows → CRNN+CTC, **vote across `New=0` re-renders**, label-free fine-tune | **83.3% exact (20/24), 97.2% char** voted over 5 renders; 87.5% case-folded; 82.5% from one render |
-| hrmut | 60×20 | 6 white mixed-case alnum on green | fixed-font glyph cover, **no model** | **86.7% exact (26/30)**; confidence-gated ≤3-image replay **10/10** |
+| hrmut | 60×20 | 6 white mixed-case alnum on green (Haryana Jamabandi: mutation page and DSNakal `/DSNakal/Captcha`) | fixed-font glyph cover, **no model** | **30/30 exact** original test, **33/33 exact** DSNakal test, every gated read correct; confidence-gated ≤3-image replay **10/10** and **11/11** |
 | mhigr | 100×30 | 6 green uppercase-alnum, green speckle | fixed-font glyph cover, **no model** | **100% exact (30/30)**; confidence-gated ≤3-image replay **10/10** |
 | gujhc | 200×50 | 5 lowercase-alnum (no `z`), black/blue/red, line over text | green-channel transmittance cover, pens from font outlines, **no model** | **30/30 exact**; 28/30 above gate (all correct); 282/300 harvested above gate |
 | madhc | 120×60 | 6 overlapping grey digits | additive −log cover of AHGBold digits, **no model** | **30/30 exact**; 300/300 harvested at fidelity ≥ 0.998 |
@@ -1261,6 +1261,33 @@ Average images used: HR **1.2**, IGR **1.4**. Accepted single-image precision wa
 images, **not live form acceptance rates**. Single-shot accuracy excludes the
 explicit unreadable drops. HR's indistinguishable I/l bars force a refresh.
 
+**DSNakal (Dec 2026).** `jamabandi.nic.in/DSNakal/Captcha` serves the same
+generator as the mutation page (60×20 GIF, white Arial Bold on `#008000`).
+The October library read it at only 26/33. It was built from 82 images, and
+GDI's sub-pixel positions give glyph widths it had never seen (a 4 px `t`, for
+instance). Fixing that took more train glyphs, not a new reader. 120 DSNakal
+images were fetched, one worker at ≥3 s spacing, logged as kind
+`hrmut_dsnakal` in the ledger. They were labelled in two blind passes (one
+disagreement, adjudicated at pixel scale), and the 24 with an `I`/`l` bar were
+dropped. The first 40 fetches were pinned as `test_dsnakal` (33 readable)
+before any of them were trained on. The other 63 joined the train split
+(145 images, 262 glyph variants).
+
+| held-out set | Oct library (82 train) | Dec library (145 train) |
+|---|---|---|
+| original test (30) | 27/30; gated reads 22/22 correct | **30/30**; gated reads **28/28** correct |
+| `test_dsnakal` (33) | 26/33; gated reads 21/22 correct | **33/33**; gated reads **29/29** correct |
+| validation (10) | 8/10 | 9/10 |
+
+The re-score also turned up a test label error. Both original passes had
+labelled `hrmut_032` as `CKq6my`, but its pixels show `CKg6mv` (a closed
+descender bowl, and no ink below the baseline on the last glyph). It is
+corrected in `hrmut_adjudication.json`, and both columns above use the
+corrected label. About 20% of DSNakal images contain an `I`/`l` bar. Those
+score 0 and force a re-fetch, just as they do on the mutation page. Eight
+fresh live reads: 6 cleared the gate (all correct), and 2 asked for a
+re-fetch.
+
 Use `solve_with_retry(..., kind="hrmut", max_tries=3, min_conf=0.97)` or
 `kind="mhigr", min_conf=0.90`. The helper enforces HR's 0.97 floor, including
 auto-routing; a final exhausted read may still be below threshold, so a caller
@@ -1268,7 +1295,8 @@ must check confidence before submitting. Fetch through the form's current
 session and submit the last fetched answer before any refresh.
 
 `finalize_india_labels.py` pins the split and preserves an existing final test
-when more training images are labelled. `mkglyphs_india.py KIND --font FONT`
+when more training images are labelled. It also pins `test_dsnakal` for `hrmut`
+(`eval_india.py hrmut --split test_dsnakal`). `mkglyphs_india.py KIND --font FONT`
 uses matching Arial Bold (HR) / Arial (MH) solely for initial train glyph
 boundaries; forced-label cover refines them. No licensed font or raw image is
 shipped. `eval_india.py KIND` and `selfimprove.py check --kinds hrmut mhigr`

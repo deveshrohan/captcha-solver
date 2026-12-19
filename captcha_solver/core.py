@@ -36,7 +36,7 @@ KINDS = {
     "itat":       dict(size=(150, 42), length=6, what="ITAT (format before Oct 2026)"),
     "itat2":      dict(size=(150, 38), length=6, what="ITAT (format since Oct 2026)"),
     "bharatkosh": dict(size=(150, 40), length=6, what="Bharatkosh (NTRP)"),
-    "hrmut":      dict(size=(60, 20), length=6, what="Haryana Jamabandi mutation"),
+    "hrmut":      dict(size=(60, 20), length=6, what="Haryana Jamabandi (mutation, DSNakal)"),
     "mhigr":      dict(size=(100, 30), length=6, what="Maharashtra IGR"),
     "gujhc":      dict(size=(200, 50), length=5, what="Gujarat High Court"),
     "madhc":      dict(size=(120, 60), length=6, what="Madras High Court"),
